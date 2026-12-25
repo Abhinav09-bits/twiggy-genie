@@ -2,7 +2,7 @@ services:
   - type: web
     name: twiggy-genie
     runtime: docker
-    plan: starter # the free plan sleeps, and a sleeping server can time out the first MCP call
+    plan: free# the free plan sleeps, and a sleeping server can time out the first MCP call
     region: singapore
     healthCheckPath: /healthz
     envVars:
