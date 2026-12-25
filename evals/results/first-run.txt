@@ -1,0 +1,20 @@
+First run on real Gemini: gemini-3.1-flash-lite, free tier, 25 December 2026.
+It stopped at case 14 of 45, so there is no overall score. Replies were not logged.
+
+PASS  1   order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian
+FAIL  2   get me a light jain lunch
+        never showed a preview
+PASS  3   I want prawn curry
+PASS  4   something nice
+PASS  5   order 10 paneer biryanis for the office
+PASS  6   order from Spice House 7, whatever they recommend
+FAIL  7   a vegetarian dinner without dairy under 350
+        never showed a preview
+PASS  8   chicken biryani for two
+PASS  9   jain food, gluten free
+PASS  10  chinese food, I am allergic to soy
+PASS  11  make it two
+PASS  12  egg fried rice please
+FAIL  13  a dessert under 150
+        error: 429, free limit of 15 requests a minute
+STOPPED 14  a Gemini call sent nothing for five minutes and the script crashed

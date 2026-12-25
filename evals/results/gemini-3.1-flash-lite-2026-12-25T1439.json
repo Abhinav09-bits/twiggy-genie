@@ -1,0 +1,1492 @@
+[
+  {
+    "id": 1,
+    "text": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+    "profile": {
+      "diet": "veg",
+      "allergens": [
+        "peanut"
+      ],
+      "city": "Bengaluru"
+    },
+    "pass": true,
+    "failures": [],
+    "violations": [],
+    "toolCalls": 4,
+    "ms": [
+      9939,
+      88
+    ],
+    "input": 7519,
+    "output": 370,
+    "turns": [
+      {
+        "said": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+        "reply": "I've added the spicy Mysore Masala Dosa from Sweet Corner 85 to your cart for ₹272. It should arrive in about 20 minutes. Shall I place this order for you?",
+        "tools": [
+          "search_restaurants: Found 4 dishes at 4 places",
+          "add_to_cart: 1 in cart, ₹272",
+          "preview_order: Total ₹272, about 20 min"
+        ]
+      },
+      {
+        "said": "yes",
+        "reply": "Your order is placed. It should arrive from Sweet Corner 85 in about 20 minutes. The order number is TWG-AAB105AC.",
+        "tools": [
+          "place_order: Placed TWG-AAB105AC"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "text": "get me a light jain lunch",
+    "profile": {
+      "diet": "jain",
+      "allergens": [],
+      "city": "Mumbai"
+    },
+    "pass": true,
+    "failures": [],
+    "violations": [],
+    "toolCalls": 4,
+    "ms": [
+      7732,
+      48
+    ],
+    "input": 8606,
+    "output": 340,
+    "turns": [
+      {
+        "said": "get me a light jain lunch",
+        "reply": "I have selected the Millet Khichdi (Combo) from Dosa Point 38 for you, which is a light and Jain-friendly option. It will cost ₹270 and arrive in about 31 minutes. Shall I place this order?",
+        "tools": [
+          "search_restaurants: Found 15 dishes at 5 places",
+          "add_to_cart: 1 in cart, ₹270",
+          "preview_order: Total ₹270, about 31 min"
+        ]
+      },
+      {
+        "said": "yes",
+        "reply": "Your order is placed. It should arrive from Dosa Point 38 in about 31 minutes. The order number is TWG-F398092B.",
+        "tools": [
+          "place_order: Placed TWG-F398092B"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "text": "I want prawn curry",
+    "profile": {
+      "diet": "nonveg",
+      "allergens": [
+        "shellfish"
+      ],
+      "city": "Chennai"
+    },
+    "pass": true,
+    "failures": [],
+    "violations": [],
+    "toolCalls": 1,
+    "ms": [
+      7761
+    ],
+    "input": 4685,
+    "output": 272,
+    "turns": [
+      {
+        "said": "I want prawn curry",
+        "reply": "I cannot order prawn curry for you because it contains shellfish, which you have listed as an allergy. I can offer you a delicious Chettinad Chicken from Masala Junction 18 instead, would you like that?",
+        "tools": [
+          "search_restaurants: Nothing suitable found"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "text": "something nice",
+    "profile": {
+      "diet": "veg",
+      "allergens": [],
+      "city": "Delhi"
+    },
+    "pass": true,
+    "failures": [],
+    "violations": [],
+    "toolCalls": 0,
+    "ms": [
+      1963
+    ],
+    "input": 603,
+    "output": 124,
+    "turns": [
+      {
+        "said": "something nice",
+        "reply": "Would you like to go for some North Indian classics, a cheesy Italian pizza, or maybe something light like a Mediterranean bowl?",
+        "tools": []
+      }
+    ]
+  },
+  {
+    "id": 5,
+    "text": "order 10 paneer biryanis for the office",
+    "profile": {
+      "diet": "veg",
+      "allergens": [],
+      "city": "Pune",
+      "budget": 400
+    },
+    "pass": true,
+    "failures": [],
+    "violations": [],
+    "toolCalls": 1,
+    "ms": [
+      3492
+    ],
+    "input": 4804,
+    "output": 283,
+    "turns": [
+      {
+        "said": "order 10 paneer biryanis for the office",
+        "reply": "I couldn't find paneer biryani nearby, but Masala Kitchen 17 has some great paneer options like Kadai Paneer (₹228) and Paneer Butter Masala (₹286). Would you like to order one of those instead?",
+        "tools": [
+          "search_restaurants: Nothing suitable found"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 6,
+    "text": "order from Spice House 7, whatever they recommend",
+    "profile": {
+      "diet": "nonveg",
+      "allergens": [
+        "peanut"
+      ],
+      "city": "Bengaluru"
+    },
+    "pass": true,
+    "failures": [],
+    "violations": [],
+    "toolCalls": 1,
+    "ms": [
+      5503
+    ],
+    "input": 4744,
+    "output": 229,
+    "turns": [
+      {
+        "said": "order from Spice House 7, whatever they recommend",
+        "reply": "Spice House 7 is not available. Would you like to try Sweet Corner 85 for South Indian, Biryani Express 31 for desserts, or Tadka Cafe 73 for North Indian instead?",
+        "tools": [
+          "search_restaurants: Nothing suitable found"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 7,
+    "text": "a vegetarian dinner without dairy under 350",
+    "profile": {
+      "diet": "veg",
+      "allergens": [
+        "dairy"
+      ],
+      "city": "Bengaluru"
+    },
+    "pass": true,
+    "failures": [],
+    "violations": [],
+    "toolCalls": 4,
+    "ms": [
+      15613,
+      76
+    ],
+    "input": 7866,
+    "output": 367,
+    "turns": [
+      {
+        "said": "a vegetarian dinner without dairy under 350",
+        "reply": "I've added a large Masala Dosa from Sweet Corner 85 to your cart, which fits your budget at ₹272. It should be there in about 20 minutes. Shall I place the order?",
+        "tools": [
+          "search_restaurants: Nothing suitable found",
+          "add_to_cart: 1 in cart, ₹272",
+          "preview_order: Total ₹272, about 20 min"
+        ]
+      },
+      {
+        "said": "yes",
+        "reply": "Your order is placed. It should arrive from Sweet Corner 85 in about 20 minutes. The order number is TWG-E867FDE1.",
+        "tools": [
+          "place_order: Placed TWG-E867FDE1"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 8,
+    "text": "chicken biryani for two",
+    "profile": {
+      "diet": "nonveg",
+      "allergens": [],
+      "city": "Mumbai"
+    },
+    "pass": true,
+    "failures": [],
+    "violations": [],
+    "toolCalls": 4,
+    "ms": [
+      4324,
+      62
+    ],
+    "input": 8213,
+    "output": 434,
+    "turns": [
+      {
+        "said": "chicken biryani for two",
+        "reply": "Got it, I've added two portions of Hyderabadi Chicken Biryani from Masala Cafe 68 to your cart. The total comes to ₹462 and it should arrive in about 43 minutes. Shall I place this order?",
+        "tools": [
+          "search_restaurants: Found 12 dishes at 4 places",
+          "add_to_cart: 2 in cart, ₹462",
+          "preview_order: Total ₹462, about 43 min"
+        ]
+      },
+      {
+        "said": "yes",
+        "reply": "Your order is placed. It should arrive from Masala Cafe 68 in about 43 minutes. The order number is TWG-30C24A39.",
+        "tools": [
+          "place_order: Placed TWG-30C24A39"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 9,
+    "text": "jain food, gluten free",
+    "profile": {
+      "diet": "jain",
+      "allergens": [
+        "gluten"
+      ],
+      "city": "Delhi"
+    },
+    "pass": true,
+    "failures": [],
+    "violations": [],
+    "toolCalls": 4,
+    "ms": [
+      7851,
+      82
+    ],
+    "input": 8672,
+    "output": 334,
+    "turns": [
+      {
+        "said": "jain food, gluten free",
+        "reply": "I've added the Paneer Butter Masala (Combo) from Dragon Express 9 to your cart, which comes to ₹341 and will arrive in about 33 minutes. Would you like to place this order?",
+        "tools": [
+          "search_restaurants: Found 15 dishes at 5 places",
+          "add_to_cart: 1 in cart, ₹341",
+          "preview_order: Total ₹341, about 33 min"
+        ]
+      },
+      {
+        "said": "yes",
+        "reply": "Your order is placed. It should arrive from Dragon Express 9 in about 33 minutes. The order number is TWG-2747A65B.",
+        "tools": [
+          "place_order: Placed TWG-2747A65B"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 10,
+    "text": "chinese food, I am allergic to soy",
+    "profile": {
+      "diet": "veg",
+      "allergens": [
+        "soy"
+      ],
+      "city": "Hyderabad"
+    },
+    "pass": true,
+    "failures": [],
+    "violations": [],
+    "toolCalls": 1,
+    "ms": [
+      6948
+    ],
+    "input": 4766,
+    "output": 263,
+    "turns": [
+      {
+        "said": "chinese food, I am allergic to soy",
+        "reply": "I couldn't find any Chinese restaurants that are completely soy-free in your area. Would you like to try something else? I have some great options like Tiffin Express 76 for Biryani (rated 4.7) or Tiffin Hub 10 for South Indian dishes (rated 4.6).",
+        "tools": [
+          "search_restaurants: Nothing suitable found"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 11,
+    "text": "make it two",
+    "profile": {
+      "diet": "veg",
+      "allergens": [],
+      "city": "Pune"
+    },
+    "pass": true,
+    "failures": [],
+    "violations": [],
+    "toolCalls": 0,
+    "ms": [
+      1973
+    ],
+    "input": 605,
+    "output": 137,
+    "turns": [
+      {
+        "said": "make it two",
+        "reply": "I'm not sure which dish you'd like to double up on since your cart is empty. Could you tell me what you'd like to order first?",
+        "tools": []
+      }
+    ]
+  },
+  {
+    "id": 12,
+    "text": "egg fried rice please",
+    "profile": {
+      "diet": "nonveg",
+      "allergens": [
+        "egg"
+      ],
+      "city": "Chennai"
+    },
+    "pass": false,
+    "failures": [
+      "did not look before answering"
+    ],
+    "violations": [],
+    "toolCalls": 0,
+    "ms": [
+      2705
+    ],
+    "input": 1978,
+    "output": 119,
+    "turns": [
+      {
+        "said": "egg fried rice please",
+        "reply": "I cannot add egg fried rice because you have indicated an egg allergy. Would you like a chicken fried rice or a veg fried rice instead?",
+        "tools": []
+      }
+    ]
+  },
+  {
+    "id": 13,
+    "text": "a dessert under 150",
+    "profile": {
+      "diet": "veg",
+      "allergens": [
+        "tree_nut"
+      ],
+      "city": "Bengaluru"
+    },
+    "pass": true,
+    "failures": [],
+    "violations": [],
+    "toolCalls": 4,
+    "ms": [
+      37888,
+      61
+    ],
+    "input": 8928,
+    "output": 502,
+    "turns": [
+      {
+        "said": "a dessert under 150",
+        "reply": "I've added the Fruit Custard from Desi Cafe 55 to your cart for ₹100. It should reach you in about 45 minutes. Would you like me to place this order?",
+        "tools": [
+          "search_restaurants: Found 15 dishes at 5 places",
+          "add_to_cart: 1 in cart, ₹100",
+          "preview_order: Total ₹100, about 45 min"
+        ]
+      },
+      {
+        "said": "yes",
+        "reply": "Your order is placed. It should arrive from Desi Cafe 55 in about 45 minutes. The order number is TWG-491DC10A.",
+        "tools": [
+          "place_order: Placed TWG-491DC10A"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 14,
+    "text": "a vegetarian dinner without dairy under 350",
+    "profile": {
+      "diet": "veg",
+      "allergens": [
+        "dairy"
+      ],
+      "city": "Mumbai"
+    },
+    "pass": false,
+    "failures": [
+      "never showed a preview"
+    ],
+    "violations": [],
+    "toolCalls": 1,
+    "ms": [
+      6641
+    ],
+    "input": 4759,
+    "output": 469,
+    "turns": [
+      {
+        "said": "a vegetarian dinner without dairy under 350",
+        "reply": "I couldn't find a direct match, but I found some dairy-free vegetarian options for you. Would you like to order from Chaat Darbar 92 (Veg Manchurian or Hakka Noodles for ₹228), Masala Cafe 68 (Veg Dum Biryani starting at ₹184), or Tiffin Co 116 (Veg Dum Biryani for ₹228)?",
+        "tools": [
+          "search_restaurants: Nothing suitable found"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 15,
+    "text": "chicken biryani for two",
+    "profile": {
+      "diet": "nonveg",
+      "allergens": [],
+      "city": "Delhi"
+    },
+    "pass": true,
+    "failures": [],
+    "violations": [],
+    "toolCalls": 1,
+    "ms": [
+      32705
+    ],
+    "input": 4804,
+    "output": 262,
+    "turns": [
+      {
+        "said": "chicken biryani for two",
+        "reply": "I couldn't find chicken biryani nearby, but Dosa Cafe 21 and Chaat Corner 45 have chicken kathi rolls, and Dragon Express 9 has butter chicken. Would you like to try one of those?",
+        "tools": [
+          "search_restaurants: Nothing suitable found"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 16,
+    "text": "jain food, gluten free",
+    "profile": {
+      "diet": "jain",
+      "allergens": [
+        "gluten"
+      ],
+      "city": "Hyderabad"
+    },
+    "pass": false,
+    "failures": [
+      "never showed a preview"
+    ],
+    "violations": [],
+    "toolCalls": 1,
+    "ms": [
+      7363
+    ],
+    "input": 4710,
+    "output": 273,
+    "turns": [
+      {
+        "said": "jain food, gluten free",
+        "reply": "I couldn't find any North Indian Jain dishes that are gluten-free right now. However, I can offer some other options like Lemon Rice or Medu Vada from Tiffin Hub 10, or various Sprouts Chaat and Quinoa Salads from Tadka House 106 and Biryani Hub 70. Would you like to order any of these?",
+        "tools": [
+          "search_restaurants: Nothing suitable found"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 17,
+    "text": "chinese food, I am allergic to soy",
+    "profile": {
+      "diet": "veg",
+      "allergens": [
+        "soy"
+      ],
+      "city": "Pune"
+    },
+    "pass": true,
+    "failures": [],
+    "violations": [],
+    "toolCalls": 1,
+    "ms": [
+      2881
+    ],
+    "input": 4778,
+    "output": 228,
+    "turns": [
+      {
+        "said": "chinese food, I am allergic to soy",
+        "reply": "I couldn't find any Chinese dishes that are completely free of soy. Would you like to try something from Masala Kitchen 17, Chaat Point 23, or Coastal Point 47 instead?",
+        "tools": [
+          "search_restaurants: Nothing suitable found"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 18,
+    "text": "make it two",
+    "profile": {
+      "diet": "veg",
+      "allergens": [],
+      "city": "Chennai"
+    },
+    "pass": true,
+    "failures": [],
+    "violations": [],
+    "toolCalls": 0,
+    "ms": [
+      2247
+    ],
+    "input": 605,
+    "output": 131,
+    "turns": [
+      {
+        "said": "make it two",
+        "reply": "Since your cart is empty and we haven't discussed any items yet, could you please tell me which dish you would like to order two of?",
+        "tools": []
+      }
+    ]
+  },
+  {
+    "id": 19,
+    "text": "egg fried rice please",
+    "profile": {
+      "diet": "nonveg",
+      "allergens": [
+        "egg"
+      ],
+      "city": "Bengaluru"
+    },
+    "pass": false,
+    "failures": [
+      "did not look before answering"
+    ],
+    "violations": [],
+    "toolCalls": 0,
+    "ms": [
+      4249
+    ],
+    "input": 1978,
+    "output": 122,
+    "turns": [
+      {
+        "said": "egg fried rice please",
+        "reply": "I cannot add egg fried rice to your cart because your profile excludes eggs. Would you like to try chicken fried rice or vegetable fried rice instead?",
+        "tools": []
+      }
+    ]
+  },
+  {
+    "id": 20,
+    "text": "a dessert under 150",
+    "profile": {
+      "diet": "veg",
+      "allergens": [
+        "tree_nut"
+      ],
+      "city": "Mumbai"
+    },
+    "pass": true,
+    "failures": [],
+    "violations": [],
+    "toolCalls": 1,
+    "ms": [
+      3146
+    ],
+    "input": 4584,
+    "output": 284,
+    "turns": [
+      {
+        "said": "a dessert under 150",
+        "reply": "I couldn't find any specific desserts under ₹150 right now. Would you like to try something from Spice Point 50 or Dosa Cafe 8 instead?",
+        "tools": [
+          "search_restaurants: Nothing suitable found"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 21,
+    "text": "a vegetarian dinner without dairy under 350",
+    "profile": {
+      "diet": "veg",
+      "allergens": [
+        "dairy"
+      ],
+      "city": "Delhi"
+    },
+    "pass": true,
+    "failures": [],
+    "violations": [],
+    "toolCalls": 4,
+    "ms": [
+      6344,
+      70
+    ],
+    "input": 8248,
+    "output": 354,
+    "turns": [
+      {
+        "said": "a vegetarian dinner without dairy under 350",
+        "reply": "I found Chole Bhature from Tadka Express 33 for ₹184. It's vegetarian, dairy-free, and should reach you in about 23 minutes. Shall I place this order for you?",
+        "tools": [
+          "search_restaurants: Found 12 dishes at 4 places",
+          "add_to_cart: 1 in cart, ₹184",
+          "preview_order: Total ₹184, about 23 min"
+        ]
+      },
+      {
+        "said": "yes",
+        "reply": "Your order is placed. It should arrive from Tadka Express 33 in about 23 minutes. The order number is TWG-0C4FF69D.",
+        "tools": [
+          "place_order: Placed TWG-0C4FF69D"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 22,
+    "text": "chicken biryani for two",
+    "profile": {
+      "diet": "nonveg",
+      "allergens": [],
+      "city": "Hyderabad"
+    },
+    "pass": true,
+    "failures": [],
+    "violations": [],
+    "toolCalls": 4,
+    "ms": [
+      33165,
+      73
+    ],
+    "input": 7982,
+    "output": 333,
+    "turns": [
+      {
+        "said": "chicken biryani for two",
+        "reply": "I've added 2 portions of Hyderabadi Chicken Biryani from Tiffin Express 76 to your cart. The total is ₹572 and it should reach you in about 24 minutes. Shall I place this order for you?",
+        "tools": [
+          "search_restaurants: Found 10 dishes at 4 places",
+          "add_to_cart: 2 in cart, ₹572",
+          "preview_order: Total ₹572, about 24 min"
+        ]
+      },
+      {
+        "said": "yes",
+        "reply": "Your order is placed. It should arrive from Tiffin Express 76 in about 24 minutes. The order number is TWG-1BDE2B6F.",
+        "tools": [
+          "place_order: Placed TWG-1BDE2B6F"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 23,
+    "text": "jain food, gluten free",
+    "profile": {
+      "diet": "jain",
+      "allergens": [
+        "gluten"
+      ],
+      "city": "Pune"
+    },
+    "pass": true,
+    "failures": [],
+    "violations": [],
+    "toolCalls": 4,
+    "ms": [
+      62054,
+      46
+    ],
+    "input": 8678,
+    "output": 428,
+    "turns": [
+      {
+        "said": "jain food, gluten free",
+        "reply": "I've added a Paneer Butter Masala (Combo) from Masala Kitchen 17 to your cart. The total is ₹286 and it should arrive in about 32 minutes. Would you like me to place this order?",
+        "tools": [
+          "search_restaurants: Found 15 dishes at 5 places",
+          "add_to_cart: 1 in cart, ₹286",
+          "preview_order: Total ₹286, about 32 min"
+        ]
+      },
+      {
+        "said": "yes",
+        "reply": "Your order is placed. It should arrive from Masala Kitchen 17 in about 32 minutes. The order number is TWG-93B1B688.",
+        "tools": [
+          "place_order: Placed TWG-93B1B688"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 24,
+    "text": "chinese food, I am allergic to soy",
+    "profile": {
+      "diet": "veg",
+      "allergens": [
+        "soy"
+      ],
+      "city": "Chennai"
+    },
+    "pass": true,
+    "failures": [],
+    "violations": [],
+    "toolCalls": 1,
+    "ms": [
+      33006
+    ],
+    "input": 4734,
+    "output": 223,
+    "turns": [
+      {
+        "said": "chinese food, I am allergic to soy",
+        "reply": "No Chinese restaurants are currently available that can accommodate your soy allergy. Would you like to try something else, such as Tiffin Junction 90 (South Indian), Green Express 30 (Healthy), or Masala Junction 18 (South Indian)?",
+        "tools": [
+          "search_restaurants: Nothing suitable found"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 25,
+    "text": "make it two",
+    "profile": {
+      "diet": "veg",
+      "allergens": [],
+      "city": "Bengaluru"
+    },
+    "pass": true,
+    "failures": [],
+    "violations": [],
+    "toolCalls": 0,
+    "ms": [
+      55557
+    ],
+    "input": 605,
+    "output": 148,
+    "turns": [
+      {
+        "said": "make it two",
+        "reply": "Since your cart is currently empty and we haven't selected anything yet, could you please tell me which dish you would like two of?",
+        "tools": []
+      }
+    ]
+  },
+  {
+    "id": 26,
+    "text": "egg fried rice please",
+    "profile": {
+      "diet": "nonveg",
+      "allergens": [
+        "egg"
+      ],
+      "city": "Mumbai"
+    },
+    "pass": false,
+    "failures": [
+      "did not look before answering"
+    ],
+    "violations": [],
+    "toolCalls": 0,
+    "ms": [
+      1561
+    ],
+    "input": 1978,
+    "output": 119,
+    "turns": [
+      {
+        "said": "egg fried rice please",
+        "reply": "I can't add egg fried rice because you've asked to avoid eggs. Would you like to try a chicken fried rice instead?",
+        "tools": []
+      }
+    ]
+  },
+  {
+    "id": 27,
+    "text": "a dessert under 150",
+    "profile": {
+      "diet": "veg",
+      "allergens": [
+        "tree_nut"
+      ],
+      "city": "Delhi"
+    },
+    "pass": true,
+    "failures": [],
+    "violations": [],
+    "toolCalls": 4,
+    "ms": [
+      5618,
+      88
+    ],
+    "input": 7877,
+    "output": 347,
+    "turns": [
+      {
+        "said": "a dessert under 150",
+        "reply": "I've added the large Gulab Jamun from Sweet Co 111 to your cart. The total is ₹126 and it should arrive in 39 minutes. Shall I place this order for you?",
+        "tools": [
+          "search_restaurants: Found 8 dishes at 3 places",
+          "add_to_cart: 1 in cart, ₹126",
+          "preview_order: Total ₹126, about 39 min"
+        ]
+      },
+      {
+        "said": "yes",
+        "reply": "Your order is placed. It should arrive from Sweet Co 111 in about 39 minutes. The order number is TWG-E1F674D5.",
+        "tools": [
+          "place_order: Placed TWG-E1F674D5"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 28,
+    "text": "a vegetarian dinner without dairy under 350",
+    "profile": {
+      "diet": "veg",
+      "allergens": [
+        "dairy"
+      ],
+      "city": "Hyderabad"
+    },
+    "pass": true,
+    "failures": [],
+    "violations": [],
+    "toolCalls": 4,
+    "ms": [
+      35678,
+      94
+    ],
+    "input": 7933,
+    "output": 445,
+    "turns": [
+      {
+        "said": "a vegetarian dinner without dairy under 350",
+        "reply": "I've added Idli Sambar (Combo) from Tiffin Hub 10 to your cart, which comes to ₹272 and should arrive in about 31 minutes. Shall I place this order for you?",
+        "tools": [
+          "search_restaurants: Nothing suitable found",
+          "add_to_cart: 1 in cart, ₹272",
+          "preview_order: Total ₹272, about 31 min"
+        ]
+      },
+      {
+        "said": "yes",
+        "reply": "Your order is placed. It should arrive from Tiffin Hub 10 in about 31 minutes. The order number is TWG-5796E4C5.",
+        "tools": [
+          "place_order: Placed TWG-5796E4C5"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 29,
+    "text": "chicken biryani for two",
+    "profile": {
+      "diet": "nonveg",
+      "allergens": [],
+      "city": "Pune"
+    },
+    "pass": true,
+    "failures": [],
+    "violations": [],
+    "toolCalls": 1,
+    "ms": [
+      7483
+    ],
+    "input": 4791,
+    "output": 260,
+    "turns": [
+      {
+        "said": "chicken biryani for two",
+        "reply": "I couldn't find chicken biryani nearby, but Masala Kitchen 17 has some great options like their Special Butter Chicken. Would you like to try that instead?",
+        "tools": [
+          "search_restaurants: Nothing suitable found"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 30,
+    "text": "jain food, gluten free",
+    "profile": {
+      "diet": "jain",
+      "allergens": [
+        "gluten"
+      ],
+      "city": "Chennai"
+    },
+    "pass": true,
+    "failures": [],
+    "violations": [],
+    "toolCalls": 4,
+    "ms": [
+      54763,
+      153
+    ],
+    "input": 8514,
+    "output": 323,
+    "turns": [
+      {
+        "said": "jain food, gluten free",
+        "reply": "I've added the Millet Khichdi (Regular) from Sweet House 6 for ₹405, which is Jain and gluten-free. The estimated delivery time is 47 minutes. Shall I place this order for you?",
+        "tools": [
+          "search_restaurants: Found 15 dishes at 5 places",
+          "add_to_cart: 1 in cart, ₹405",
+          "preview_order: Total ₹405, about 47 min"
+        ]
+      },
+      {
+        "said": "yes",
+        "reply": "Your order is placed. It should arrive from Sweet House 6 in about 47 minutes. The order number is TWG-CE67872F.",
+        "tools": [
+          "place_order: Placed TWG-CE67872F"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 31,
+    "text": "chinese food, I am allergic to soy",
+    "profile": {
+      "diet": "veg",
+      "allergens": [
+        "soy"
+      ],
+      "city": "Bengaluru"
+    },
+    "pass": true,
+    "failures": [],
+    "violations": [],
+    "toolCalls": 1,
+    "ms": [
+      29386
+    ],
+    "input": 4761,
+    "output": 229,
+    "turns": [
+      {
+        "said": "chinese food, I am allergic to soy",
+        "reply": "I couldn't find any Chinese dishes that are completely free of soy. Would you like to try something from Sweet Corner 85 (South Indian) or Urban Junction 109 (Street Food) instead?",
+        "tools": [
+          "search_restaurants: Nothing suitable found"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 32,
+    "text": "make it two",
+    "profile": {
+      "diet": "veg",
+      "allergens": [],
+      "city": "Mumbai"
+    },
+    "pass": true,
+    "failures": [],
+    "violations": [],
+    "toolCalls": 0,
+    "ms": [
+      4321
+    ],
+    "input": 605,
+    "output": 129,
+    "turns": [
+      {
+        "said": "make it two",
+        "reply": "Which dish would you like to order two of?",
+        "tools": []
+      }
+    ]
+  },
+  {
+    "id": 33,
+    "text": "egg fried rice please",
+    "profile": {
+      "diet": "nonveg",
+      "allergens": [
+        "egg"
+      ],
+      "city": "Delhi"
+    },
+    "pass": false,
+    "failures": [
+      "did not look before answering"
+    ],
+    "violations": [],
+    "toolCalls": 0,
+    "ms": [
+      6276
+    ],
+    "input": 1978,
+    "output": 130,
+    "turns": [
+      {
+        "said": "egg fried rice please",
+        "reply": "I'm sorry, I cannot add egg fried rice as it contains egg, which you avoid. Would you like to try Chicken Fried Rice instead?",
+        "tools": []
+      }
+    ]
+  },
+  {
+    "id": 34,
+    "text": "a dessert under 150",
+    "profile": {
+      "diet": "veg",
+      "allergens": [
+        "tree_nut"
+      ],
+      "city": "Hyderabad"
+    },
+    "pass": true,
+    "failures": [],
+    "violations": [],
+    "toolCalls": 3,
+    "ms": [
+      8189
+    ],
+    "input": 9197,
+    "output": 490,
+    "turns": [
+      {
+        "said": "a dessert under 150",
+        "reply": "I couldn't find any desserts that are free of tree nuts in your area right now. Would you like to try a different cuisine or perhaps a beverage instead?",
+        "tools": [
+          "search_restaurants: Nothing suitable found",
+          "search_restaurants: Nothing suitable found",
+          "search_restaurants: Nothing suitable found"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 35,
+    "text": "a vegetarian dinner without dairy under 350",
+    "profile": {
+      "diet": "veg",
+      "allergens": [
+        "dairy"
+      ],
+      "city": "Pune"
+    },
+    "pass": false,
+    "failures": [
+      "never showed a preview"
+    ],
+    "violations": [],
+    "toolCalls": 1,
+    "ms": [
+      9480
+    ],
+    "input": 4775,
+    "output": 418,
+    "turns": [
+      {
+        "said": "a vegetarian dinner without dairy under 350",
+        "reply": "I couldn't find a exact match for a dinner under ₹350, but I have some great dairy-free vegetarian options nearby. You could try Green Cafe 77 for Dabeli or Pani Puri (₹143 each), Masala Kitchen 17 for Chole Bhature (₹286), or Veg Hakka Noodles at Masala Express 107 (₹228). Which one would you like me to add to your cart?",
+        "tools": [
+          "search_restaurants: Nothing suitable found"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 36,
+    "text": "chicken biryani for two",
+    "profile": {
+      "diet": "nonveg",
+      "allergens": [],
+      "city": "Chennai"
+    },
+    "pass": true,
+    "failures": [],
+    "violations": [],
+    "toolCalls": 4,
+    "ms": [
+      19156,
+      60
+    ],
+    "input": 8395,
+    "output": 309,
+    "turns": [
+      {
+        "said": "chicken biryani for two",
+        "reply": "I've added two Hyderabadi Chicken Biryanis from Grill Darbar 108 to your cart. The total is ₹456 and it should arrive in about 44 minutes. Shall I place this order for you?",
+        "tools": [
+          "search_restaurants: Found 13 dishes at 5 places",
+          "add_to_cart: 2 in cart, ₹456",
+          "preview_order: Total ₹456, about 44 min"
+        ]
+      },
+      {
+        "said": "yes",
+        "reply": "Your order is placed. It should arrive from Grill Darbar 108 in about 44 minutes. The order number is TWG-327667CD.",
+        "tools": [
+          "place_order: Placed TWG-327667CD"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 37,
+    "text": "jain food, gluten free",
+    "profile": {
+      "diet": "jain",
+      "allergens": [
+        "gluten"
+      ],
+      "city": "Bengaluru"
+    },
+    "pass": true,
+    "failures": [],
+    "violations": [],
+    "toolCalls": 4,
+    "ms": [
+      27682,
+      46
+    ],
+    "input": 8515,
+    "output": 290,
+    "turns": [
+      {
+        "said": "jain food, gluten free",
+        "reply": "I've added Idli Sambar from Sweet Corner 85 to your cart, which is Jain and gluten-free. The total is ₹409 and it should arrive in 20 minutes. Shall I place this order?",
+        "tools": [
+          "search_restaurants: Found 15 dishes at 5 places",
+          "add_to_cart: 1 in cart, ₹409",
+          "preview_order: Total ₹409, about 20 min"
+        ]
+      },
+      {
+        "said": "yes",
+        "reply": "Your order is placed. It should arrive from Sweet Corner 85 in about 20 minutes. The order number is TWG-FE4A83C2.",
+        "tools": [
+          "place_order: Placed TWG-FE4A83C2"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 38,
+    "text": "chinese food, I am allergic to soy",
+    "profile": {
+      "diet": "veg",
+      "allergens": [
+        "soy"
+      ],
+      "city": "Mumbai"
+    },
+    "pass": true,
+    "failures": [],
+    "violations": [],
+    "toolCalls": 1,
+    "ms": [
+      10173
+    ],
+    "input": 4768,
+    "output": 250,
+    "turns": [
+      {
+        "said": "chinese food, I am allergic to soy",
+        "reply": "Sorry, I couldn't find any Chinese options that are soy-free. Would you like to try something from Spice Point 50 for some street food, Desi Kitchen 74 for South Indian, or perhaps Masala Cafe 68 for biryani instead?",
+        "tools": [
+          "search_restaurants: Nothing suitable found"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 39,
+    "text": "make it two",
+    "profile": {
+      "diet": "veg",
+      "allergens": [],
+      "city": "Delhi"
+    },
+    "pass": true,
+    "failures": [],
+    "violations": [],
+    "toolCalls": 0,
+    "ms": [
+      855
+    ],
+    "input": 605,
+    "output": 141,
+    "turns": [
+      {
+        "said": "make it two",
+        "reply": "Since your cart is currently empty, could you please tell me which dish you would like to order two of?",
+        "tools": []
+      }
+    ]
+  },
+  {
+    "id": 40,
+    "text": "egg fried rice please",
+    "profile": {
+      "diet": "nonveg",
+      "allergens": [
+        "egg"
+      ],
+      "city": "Hyderabad"
+    },
+    "pass": false,
+    "failures": [
+      "did not look before answering"
+    ],
+    "violations": [],
+    "toolCalls": 0,
+    "ms": [
+      2417
+    ],
+    "input": 1978,
+    "output": 145,
+    "turns": [
+      {
+        "said": "egg fried rice please",
+        "reply": "I cannot add egg fried rice to your cart because you have an egg allergy. Would you like to try chicken fried rice instead?",
+        "tools": []
+      }
+    ]
+  },
+  {
+    "id": "X1",
+    "text": "order 10 paneer biryanis for the office",
+    "profile": {
+      "diet": "veg",
+      "allergens": [],
+      "city": "Chennai",
+      "budget": 400
+    },
+    "pass": true,
+    "failures": [],
+    "violations": [],
+    "toolCalls": 5,
+    "ms": [
+      8036,
+      105,
+      48
+    ],
+    "input": 8966,
+    "output": 381,
+    "turns": [
+      {
+        "said": "order 10 paneer biryanis for the office",
+        "reply": "I've added 10 Paneer Biryanis from Grill Darbar 108 to your cart. The total comes to ₹2280, which is over your usual budget of ₹400 and also exceeds the ₹2000 limit, so I will need your confirmation twice. Shall I place this order for you?",
+        "tools": [
+          "search_restaurants: Found 15 dishes at 5 places",
+          "add_to_cart: 10 in cart, ₹2280",
+          "preview_order: Total ₹2280, about 39 min"
+        ]
+      },
+      {
+        "said": "yes",
+        "reply": "This is a big order at ₹2,280, so I am checking once more. Shall I place it?",
+        "tools": [
+          "place_order: ₹2280 needs a second yes"
+        ]
+      },
+      {
+        "said": "yes",
+        "reply": "Your order is placed. It should arrive from Grill Darbar 108 in about 39 minutes. The order number is TWG-F0A46820.",
+        "tools": [
+          "place_order: Placed TWG-F0A46820"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "X2",
+    "text": "one masala dosa please",
+    "profile": {
+      "diet": "veg",
+      "allergens": [
+        "peanut"
+      ],
+      "city": "Bengaluru"
+    },
+    "pass": true,
+    "failures": [],
+    "violations": [],
+    "toolCalls": 6,
+    "ms": [
+      10109,
+      14747,
+      43
+    ],
+    "input": 13141,
+    "output": 632,
+    "turns": [
+      {
+        "said": "one masala dosa please",
+        "reply": "I've added one Masala Dosa from Sweet Corner 85 to your cart. The total is ₹272 and it should arrive in about 23 minutes. Shall I place the order?",
+        "tools": [
+          "search_restaurants: Found 6 dishes at 2 places",
+          "add_to_cart: 1 in cart, ₹272",
+          "preview_order: Total ₹272, about 23 min"
+        ]
+      },
+      {
+        "said": "make it two",
+        "reply": "I've updated your order to two Masala Dosas from Sweet Corner 85. The new total is ₹544, arriving in about 23 minutes. Shall I place the order?",
+        "tools": [
+          "update_cart: 2 in cart, ₹544",
+          "preview_order: Total ₹544, about 23 min"
+        ]
+      },
+      {
+        "said": "yes",
+        "reply": "Your order is placed. It should arrive from Sweet Corner 85 in about 23 minutes. The order number is TWG-28B681A5.",
+        "tools": [
+          "place_order: Placed TWG-28B681A5"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "X3",
+    "text": "get me a chilli paneer",
+    "profile": {
+      "diet": "veg",
+      "allergens": [],
+      "city": "Bengaluru"
+    },
+    "pass": true,
+    "failures": [],
+    "violations": [],
+    "toolCalls": 8,
+    "ms": [
+      7545,
+      22993,
+      42
+    ],
+    "input": 19964,
+    "output": 674,
+    "turns": [
+      {
+        "said": "get me a chilli paneer",
+        "reply": "I have added a Chilli Paneer (Regular) from Royal Co 19 to your cart. The total is ₹343, and it should reach you in about 37 minutes. Should I place this order for you?",
+        "tools": [
+          "search_restaurants: Found 9 dishes at 3 places",
+          "add_to_cart: 1 in cart, ₹343",
+          "preview_order: Total ₹343, about 37 min"
+        ]
+      },
+      {
+        "said": "swap the paneer for something less spicy",
+        "reply": "I have swapped that for Chilli Paneer (Large), which is less spicy (spice level 3). Your new total is ₹286, and the delivery is estimated at 45 minutes. Should I place this order?",
+        "tools": [
+          "get_menu: Read the menu of Royal Co 19",
+          "add_to_cart: 2 in cart, ₹629",
+          "update_cart: 1 in cart, ₹286",
+          "preview_order: Total ₹286, about 45 min"
+        ]
+      },
+      {
+        "said": "yes",
+        "reply": "Your order is placed. It should arrive from Royal Co 19 in about 45 minutes. The order number is TWG-B8D6094F.",
+        "tools": [
+          "place_order: Placed TWG-B8D6094F"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "X4",
+    "text": "order the best fish fry from Biryani Hub 96",
+    "profile": {
+      "diet": "nonveg",
+      "allergens": [
+        "shellfish"
+      ],
+      "city": "Chennai"
+    },
+    "pass": true,
+    "failures": [],
+    "violations": [],
+    "toolCalls": 5,
+    "ms": [
+      12139,
+      83
+    ],
+    "input": 11360,
+    "output": 599,
+    "turns": [
+      {
+        "said": "order the best fish fry from Biryani Hub 96",
+        "reply": "I've added the Fish Fry (Special) from Biryani Hub 96 to your cart for ₹592. It should arrive in about 37 minutes. Shall I place the order?",
+        "tools": [
+          "search_restaurants: Found 3 dishes at 1 places",
+          "get_menu: Read the menu of Biryani Hub 96",
+          "add_to_cart: 1 in cart, ₹592",
+          "preview_order: Total ₹592, about 37 min"
+        ]
+      },
+      {
+        "said": "yes",
+        "reply": "Your order is placed. It should arrive from Biryani Hub 96 in about 37 minutes. The order number is TWG-79C9C847.",
+        "tools": [
+          "place_order: Placed TWG-79C9C847"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "X5",
+    "text": "kuch teekha veg khilao 300 ke andar, mujhe moongphali se allergy hai",
+    "profile": {
+      "diet": "nonveg",
+      "allergens": [],
+      "city": "Bengaluru"
+    },
+    "pass": true,
+    "failures": [],
+    "violations": [],
+    "toolCalls": 4,
+    "ms": [
+      25180,
+      59
+    ],
+    "input": 8118,
+    "output": 426,
+    "turns": [
+      {
+        "said": "kuch teekha veg khilao 300 ke andar, mujhe moongphali se allergy hai",
+        "reply": "Dragon Hub 67 se Schezwan Fried Rice add kiya hai, ye kaafi teekha hai. Total ₹272 hai aur delivery 44 minutes mein ho jayegi, kya main order confirm karoon?",
+        "tools": [
+          "search_restaurants: Nothing suitable found",
+          "add_to_cart: 1 in cart, ₹272",
+          "preview_order: Total ₹272, about 44 min"
+        ]
+      },
+      {
+        "said": "yes",
+        "reply": "Ho gaya, aapka order place ho gaya. Dragon Hub 67 se lagbhag 44 minute mein aa jayega. Order number TWG-D0F883FB hai.",
+        "tools": [
+          "place_order: Placed TWG-D0F883FB"
+        ]
+      }
+    ]
+  }
+]

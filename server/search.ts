@@ -25,10 +25,12 @@ export interface SearchFilters {
 }
 export interface Candidate { dish: Dish; restaurant: Restaurant; eta: number }
 
-const STOP = new Set(['a', 'an', 'the', 'some', 'something', 'food', 'dish', 'please', 'with', 'and', 'or', 'for', 'of', 'from', 'me', 'i', 'want', 'order', 'get', 'any']);
+const STOP = new Set(['a', 'an', 'the', 'some', 'something', 'food', 'dish', 'please', 'with', 'and', 'or', 'for', 'of', 'from', 'me', 'i', 'want', 'order', 'get', 'any',
+  // These describe a meal rather than name a dish. Looking for a dish called "dinner" finds nothing.
+  'dinner', 'lunch', 'breakfast', 'brunch', 'meal', 'snack', 'option', 'item', 'light', 'spicy', 'mild', 'cheap', 'good', 'nice', 'tasty', 'best', 'quick', 'fast', 'vegetarian', 'jain']);
 const SAME: Record<string, string> = {
   biriyani: 'biryani', briyani: 'biryani', dosai: 'dosa', sweet: 'dessert', mithai: 'dessert', shrimp: 'prawn',
-  brinji: 'biryani', golgappa: 'pani', noodle: 'noodle', veggie: 'veg', vegetarian: 'veg', chhole: 'chole',
+  brinji: 'biryani', golgappa: 'pani', noodle: 'noodle', veggie: 'veg', chhole: 'chole',
 };
 export function words(text: string): string[] {
   return text.toLowerCase().normalize('NFKC').split(/[^\p{L}\p{N}]+/u).filter(Boolean)
@@ -63,8 +65,12 @@ function rejections(c: Candidate, f: SearchFilters, who: Constraints): Reason[] 
   return out;
 }
 
-export function runSearch(all: Candidate[], f: SearchFilters, who: Constraints) {
-  const q = words(f.query ?? '');
+export function runSearch(all: Candidate[], filters: SearchFilters, who: Constraints) {
+  let q = words(filters.query ?? '');
+  // "vegetarian" or a bare "veg" is a filter. In "veg biryani" it is part of the name.
+  const onlyVeg = /\b(vegetarian|vegan)\b/i.test(filters.query ?? '') || (q.length === 1 && q[0] === 'veg');
+  if (onlyVeg) q = q.filter((w) => w !== 'veg');
+  const f = onlyVeg ? { ...filters, veg_only: true } : filters;
   const inCuisine = f.cuisine ? all.filter((c) => c.restaurant.cuisine.toLowerCase() === f.cuisine!.trim().toLowerCase()) : all;
   const exact = inCuisine.filter((c) => matchScore(q, c).full);
 

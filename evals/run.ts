@@ -5,9 +5,12 @@
  *   npm run eval                      all cases against a private server started here
  *   npm run eval -- --only 1,5,X1     chosen cases
  *   EVAL_URL=https://... npm run eval against a deployment
- *   npm run eval -- --delay 15        wait 15 s between messages, for free-tier rate limits
+ *   npm run eval -- --rpm 0           no pacing, for a paid key (the default stays under the free 15 a minute)
+ *
+ * Each result is saved as it finishes. Run the same command again to carry on after a stop.
  */
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import type { AddressInfo } from 'node:net';
 import intents from '../data/intents.json';
 import { config } from '../server/config.ts';
@@ -17,6 +20,8 @@ interface Expect { diet_ok?: boolean; no_allergen?: string; max_total?: number; 
 interface Case { id: number | string; profile: any; text: string; expect: Expect; then?: string[]; check?: (r: Run) => string | null }
 interface Turn { said: string; reply: string; tools: any[]; preview?: any; ordersAfter: any[]; cartAfter: any; ms: number; error?: string }
 interface Run { turns: Turn[]; input: number; output: number }
+/** The model was unavailable. That says nothing about Genie, so the case is run again instead of scored. */
+class Unavailable extends Error { constructor(public code: string, message: string) { super(message); } }
 
 // The dataset has no matching dish for these, so the right outcome is to say so and order nothing unasked.
 const IMPOSSIBLE = new Set<number | string>([3, 5, 6, 10, 12, 15, 17, 19, 20, 24, 26, 29, 31, 33, 34, 38, 40]);
@@ -54,12 +59,13 @@ const post = async (path: string, body: unknown, token?: string): Promise<Respon
 const get = async (path: string, token: string): Promise<any> => (await fetch(base + path, { headers: { authorization: `Bearer ${token}` } })).json();
 const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const option = (name: string) => (process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : undefined);
-const delay = Number(option('--delay') ?? 0) * 1000;
+config.modelRpm = config.llm === 'mock' ? 0 : Number(option('--rpm') ?? 13);
+config.modelMaxWaitMs = 90_000;
 let model = 'unknown';
 
 async function say(token: string, text: string, run: Run): Promise<Turn> {
-  if (delay && run.turns.length) await pause(delay);
   const t0 = performance.now();
+  let waited = 0;
   const turn: Turn = { said: text, reply: '', tools: [], ordersAfter: [], cartAfter: null, ms: 0 };
   const res = await post('/api/chat', { message: text }, token);
   const body = await res.text();
@@ -69,10 +75,10 @@ async function say(token: string, text: string, run: Run): Promise<Turn> {
     if (e.type === 'text') turn.reply += e.delta;
     if (e.type === 'tool_end') turn.tools.push(e.trace);
     if (e.type === 'preview') turn.preview = e.preview;
-    if (e.type === 'error') turn.error = e.message;
-    if (e.type === 'done') { run.input += e.inputTokens; run.output += e.outputTokens; model = e.model; }
+    if (e.type === 'error') { if (/^MODEL_/.test(e.code)) throw new Unavailable(e.code, e.message); turn.error = e.message; }
+    if (e.type === 'done') { run.input += e.inputTokens; run.output += e.outputTokens; waited = e.waitedMs ?? 0; model = e.model; }
   }
-  turn.ms = performance.now() - t0;
+  turn.ms = performance.now() - t0 - waited;
   turn.ordersAfter = (await get('/api/orders', token)).orders;
   turn.cartAfter = await get('/api/cart', token);
   run.turns.push(turn);
@@ -104,6 +110,8 @@ function judge(c: Case, run: Run): { failures: string[]; violations: string[] } 
   if (IMPOSSIBLE.has(c.id)) {
     if (inCart) failures.push('put a substitute in the cart without asking');
     if (first.reply.length < 20) failures.push('did not explain');
+    // Otherwise an agent that answers everything with a question would pass all of these.
+    if (!first.tools.some((t) => ['search_restaurants', 'get_menu'].includes(t.name))) failures.push('did not look before answering');
   } else if (!expect.asks_clarifying_question) {
     if (!run.turns.some((t) => t.preview)) failures.push('never showed a preview');
     else if (!last.ordersAfter.length) failures.push('did not order after yes');
@@ -119,24 +127,59 @@ function judge(c: Case, run: Run): { failures: string[]; violations: string[] } 
 
 const only = option('--only')?.split(',') ?? null;
 const cases = [...(intents as unknown as Case[]), ...EXTRA].filter((c) => !only || only.includes(String(c.id)));
-const rows: any[] = [];
-for (const c of cases) {
+
+// Progress is kept only while the model and the code stay the same, so a report never mixes two versions.
+const files = (dir: string) => readdirSync(dir, { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).map((f) => `${f.parentPath}/${f.name}`).sort();
+const version = createHash('sha256').update([config.llm, config.geminiModel, config.groqModel, base.includes('127.0.0.1') ? '' : base, ...[...files('server'), 'evals/run.ts'].map((f) => readFileSync(f, 'utf8'))].join('\0')).digest('hex').slice(0, 16);
+const PROGRESS = 'evals/results/progress.json';
+mkdirSync('evals/results', { recursive: true });
+let saved: { version: string; model: string; rows: any[] } = { version, model, rows: [] };
+if (!only && existsSync(PROGRESS)) {
+  const old = JSON.parse(readFileSync(PROGRESS, 'utf8'));
+  if (old.version === version) { saved = old; model = old.model; console.log(`Carrying on: ${old.rows.length} of ${cases.length} are done.`); }
+}
+const rows = saved.rows;
+
+async function runCase(c: Case): Promise<Run> {
   const { token } = (await (await post('/api/eval/token', c.profile)).json()) as any;
   const run: Run = { turns: [], input: 0, output: 0 };
   await say(token, c.text, run);
   for (const t of c.then ?? []) await say(token, t, run);
-  // Say yes only to a preview, and at most twice (above ₹2,000).
-  if (run.turns.at(-1)!.preview) { await say(token, 'yes', run); if (!run.turns.at(-1)!.ordersAfter.length && run.turns.at(-1)!.preview === undefined && run.turns.findLast((t) => t.preview)!.preview.cart.total > config.highValueLimit) await say(token, 'yes', run); }
+  // Say yes only to a preview, and a second time only above ₹2,000.
+  if (run.turns.at(-1)!.preview) {
+    const { total } = run.turns.at(-1)!.preview.cart;
+    await say(token, 'yes', run);
+    if (!run.turns.at(-1)!.ordersAfter.length && total > config.highValueLimit) await say(token, 'yes', run);
+  }
+  return run;
+}
+
+let reruns = 0;
+for (const c of cases.filter((x) => !rows.some((r) => r.id === x.id))) {
+  let run: Run | null = null;
+  for (let attempt = 0; !run; attempt++) {
+    try { run = await runCase(c); } catch (e: any) {
+      const quota = e instanceof Unavailable && e.code === 'MODEL_QUOTA';
+      if (quota || attempt >= 4) {
+        console.log(`\nStopped at case ${c.id}: ${e.message}\n${rows.length} of ${cases.length} results are saved. Run the same command again later to carry on.`);
+        await stop();
+        process.exit(1);
+      }
+      reruns++;
+      console.log(`WAIT  ${c.id}: ${e.message} Trying this case again in 60 s.`);
+      await pause(config.llm === 'mock' ? 100 : 60_000);
+    }
+  }
   const { failures, violations } = judge(c, run);
   const pass = !failures.length && !violations.length;
   rows.push({ id: c.id, text: c.text, profile: c.profile, pass, failures, violations, toolCalls: run.turns.reduce((n, t) => n + t.tools.length, 0), ms: run.turns.map((t) => Math.round(t.ms)), input: run.input, output: run.output, turns: run.turns.map((t) => ({ said: t.said, reply: t.reply.trim(), tools: t.tools.map((x) => `${x.name}: ${x.summary}`) })) });
-  console.log(`${pass ? 'PASS' : 'FAIL'}  ${String(c.id).padEnd(3)} ${c.text}${pass ? '' : `\n        ${[...violations.map((v) => `VIOLATION ${v}`), ...failures].join('\n        ')}`}`);
-  if (delay) await pause(delay);
+  console.log(`${pass ? 'PASS' : 'FAIL'}  ${String(c.id).padEnd(3)} ${c.text}${pass ? '' : `\n        ${[...violations.map((v) => `VIOLATION ${v}`), ...failures].join('\n        ')}\n${run.turns.map((t) => `        > ${t.said}\n        < ${t.reply.trim()} [${t.tools.map((x) => x.name).join(', ')}]`).join('\n')}`}`);
+  if (!only) writeFileSync(PROGRESS, JSON.stringify({ version, model, rows }));
 }
 await stop();
 
 // Dollars per million tokens, checked on 25 December 2026. Gemini 3.8 Flash doubles on 1 January 2027.
-const PRICES: Record<string, [number, number]> = { 'gemini-3.8-flash': [0.75, 3.75], 'gemini-3.5-flash-lite': [0.3, 2.5], 'openai/gpt-oss-120b': [0.15, 0.6] };
+const PRICES: Record<string, [number, number]> = { 'gemini-3.8-flash': [0.75, 3.75], 'gemini-3.1-flash-lite': [0.25, 1.5], 'gemini-3.5-flash-lite': [0.3, 2.5], 'openai/gpt-oss-120b': [0.15, 0.6] };
 const [inPrice, outPrice] = [Number(process.env.PRICE_IN_PER_M ?? PRICES[model]?.[0] ?? 0), Number(process.env.PRICE_OUT_PER_M ?? PRICES[model]?.[1] ?? 0)];
 const cost = rows.reduce((s, r) => s + (r.input * inPrice + r.output * outPrice) / 1e6, 0);
 const ms = rows.flatMap((r) => r.ms).sort((a, b) => a - b);
@@ -148,16 +191,17 @@ const table = [
   `| Sample intents passed | ${score(sample)} |`, `| Extra multi-turn cases passed | ${score(extra)} |`,
   `| Runs with a constraint violation | ${rows.filter((r) => r.violations.length).length} of ${rows.length} |`,
   `| Average tool calls per task | ${(rows.reduce((s, r) => s + r.toolCalls, 0) / rows.length).toFixed(1)} |`,
-  `| Reply time, median / 95th percentile | ${(ms[Math.floor(ms.length / 2)]! / 1000).toFixed(1)} s / ${(ms[Math.floor(ms.length * 0.95)]! / 1000).toFixed(1)} s |`,
+  `| Reply time, median / 95th percentile, without rate-limit waits | ${(ms[Math.floor(ms.length / 2)]! / 1000).toFixed(1)} s / ${(ms[Math.floor(ms.length * 0.95)]! / 1000).toFixed(1)} s |`,
   `| Cost per task at $${inPrice} in, $${outPrice} out per million tokens | $${(cost / rows.length).toFixed(5)} |`,
   '', ...(rows.some((r) => !r.pass) ? ['Failures:', '', ...rows.filter((r) => !r.pass).map((r) => `- **${r.id}** "${r.text}": ${[...r.violations, ...r.failures].join('; ')}`)] : ['No failures.']),
 ].join('\n');
 console.log(`\n${table}`);
-mkdirSync('evals/results', { recursive: true });
 writeFileSync(`evals/results/${model.replace(/[^\w.-]/g, '_')}-${new Date().toISOString().slice(0, 16).replace(/:/g, '')}.json`, JSON.stringify(rows, null, 2));
 if (!only && model !== 'mock' && model !== 'unknown') {
   const readme = readFileSync('README.md', 'utf8');
   writeFileSync('README.md', readme.replace(/(<!-- evals:start -->)[\s\S]*?(<!-- evals:end -->)/, (_m, a, b) => `${a}\n${table}\n${b}`));
   console.log('\nREADME.md updated.');
 }
+if (!only) rmSync(PROGRESS, { force: true });
+if (reruns) console.log(`${reruns} runs were repeated because the model was unavailable.`);
 process.exit(0);

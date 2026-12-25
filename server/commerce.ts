@@ -2,9 +2,10 @@ import { createHash, randomBytes } from 'node:crypto';
 import { config } from './config.ts';
 import type { Db, Queryable, Row } from './db.ts';
 import type { User } from './auth.ts';
+import { statedAllergens } from './agent/intent.ts';
 import { AppError } from './errors.ts';
 import { checkDish, cleanDescription, dishAllergens, tighten, untracked, type Constraints } from './guardrails.ts';
-import { distanceKm, runSearch, travelMinutes, type Candidate, type Dish, type Restaurant, type SearchFilters } from './search.ts';
+import { distanceKm, runSearch, travelMinutes, words, type Candidate, type Dish, type Restaurant, type SearchFilters } from './search.ts';
 
 /** Limits stated in a request. They can only narrow what the saved profile allows. */
 export interface ExtraLimits { diet?: string; avoid_allergens?: string[] }
@@ -40,7 +41,14 @@ export class Commerce {
     };
   }
 
-  async search(user: User, filters: SearchFilters, extra: ExtraLimits = {}) {
+  async search(user: User, asked: SearchFilters, stated: ExtraLimits = {}) {
+    // Clients put limits in the query too ("jain dinner, gluten free"). Honour them as limits, not as dish names.
+    const query = asked.query ?? '';
+    const extra: ExtraLimits = {
+      diet: /\bjain\b/i.test(query) ? 'jain' : stated.diet,
+      avoid_allergens: [...(stated.avoid_allergens ?? []), ...statedAllergens(query)],
+    };
+    const filters = { ...asked, query: query.replace(/\b[a-z]+[ -]free\b|\b(no|without) (tree )?[a-z]+\b/gi, ' ') };
     const who = this.limits(user, extra);
     const restaurants = await this.db.query<Restaurant>('SELECT * FROM restaurants WHERE city = $1', [user.city]);
     const dishes = await this.db.query<Dish>('SELECT d.* FROM dishes d JOIN restaurants r ON r.id = d.restaurant_id WHERE r.city = $1', [user.city]);
@@ -77,6 +85,15 @@ export class Commerce {
       results: group(found.matches, filters.limit ?? 5),
       alternatives: group(found.alternatives, 3),
     };
+  }
+
+  private foodWords: Promise<Set<string>> | null = null;
+  /** Does this text name a food we might sell? Used to make sure Genie looks before it answers. */
+  async namesFood(text: string): Promise<boolean> {
+    this.foodWords ??= this.db.query("SELECT DISTINCT regexp_replace(name, ' \\(.*', '') AS name FROM dishes UNION SELECT DISTINCT cuisine FROM restaurants")
+      .then((rows) => new Set([...rows.flatMap((r) => words(r.name)), 'dessert']));
+    const known = await this.foodWords;
+    return /\b(breakfast|lunch|dinner|snacks?|meal)\b/i.test(text) || words(text).some((w) => known.has(w));
   }
 
   private async restaurant(q: Queryable, id: string): Promise<Restaurant> {

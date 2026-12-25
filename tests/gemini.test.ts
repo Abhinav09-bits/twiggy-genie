@@ -73,3 +73,31 @@ it('reads a Groq stream and can hand the chat back to Gemini', async () => {
   expect(withoutForeignCalls(mixed)).toEqual([...history, { role: 'model', parts: [{ text: 'Ek minute.' }] }]);
   expect(toMessages('s', mixed).at(-1)).toMatchObject({ role: 'tool', tool_call_id: 'groq:x1' });
 });
+
+it('gives up on a stalled call, obeys the wait Google asks for, and stops at the daily limit', async () => {
+  const replies: ('hang' | 'minute' | 'day' | 'ok')[] = ['hang', 'minute', 'ok', 'minute', 'day'];
+  let served = 0;
+  const server = createServer((req, res) => {
+    req.resume();
+    const kind = replies[served++]!;
+    if (kind === 'hang') { res.writeHead(200, { 'content-type': 'text/event-stream' }); res.flushHeaders(); return; }
+    if (kind === 'ok') { res.writeHead(200, { 'content-type': 'text/event-stream' }).end('data: {"candidates":[{"content":{"role":"model","parts":[{"text":"hi"}]}}]}\r\n\r\n'); return; }
+    const message = kind === 'day' ? 'Quota exceeded, quotaId: GenerateRequestsPerDayPerProjectPerModel-FreeTier' : 'Limit reached. Please retry in 0.2s.';
+    res.writeHead(429, { 'content-type': 'application/json' }).end(JSON.stringify({ error: { code: 429, message, status: 'RESOURCE_EXHAUSTED' } }));
+  });
+  await new Promise<void>((r) => server.listen(0, r));
+  const before = process.env.GOOGLE_GEMINI_BASE_URL;
+  process.env.GOOGLE_GEMINI_BASE_URL = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  const keep = [config.modelStallMs, config.modelMaxWaitMs] as const;
+  config.modelStallMs = 300;
+  const ask = () => gemini().generate({ system: 's', contents: [{ role: 'user', parts: [{ text: 'hi' }] }], tools: [], onText: () => {} });
+  const out = await ask();
+  expect(out.parts).toEqual([{ text: 'hi' }]);
+  expect(out.waitedMs).toBeGreaterThanOrEqual(700);
+  config.modelMaxWaitMs = 100;
+  await expect(ask()).rejects.toMatchObject({ code: 'MODEL_BUSY' });
+  await expect(ask()).rejects.toMatchObject({ code: 'MODEL_QUOTA' });
+  [config.modelStallMs, config.modelMaxWaitMs] = keep;
+  process.env.GOOGLE_GEMINI_BASE_URL = before;
+  server.closeAllConnections(); server.close();
+});

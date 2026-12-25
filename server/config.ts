@@ -9,7 +9,10 @@ export const config = {
   dataDir: process.env.PGLITE_DIR ?? '.data/pg',
   production: process.env.NODE_ENV === 'production',
   geminiKey: process.env.GEMINI_API_KEY || '',
-  geminiModel: process.env.GEMINI_MODEL || 'gemini-3.8-flash',
+  geminiModel: process.env.GEMINI_MODEL || 'gemini-3.1-flash-lite',
+  modelRpm: num('MODEL_RPM', 0), // most model calls per minute; 0 = no limit of our own
+  modelMaxWaitMs: num('MODEL_MAX_WAIT_MS', 12_000), // longest wait for a rate limit before telling the user
+  modelStallMs: num('MODEL_STALL_MS', 12_000), // give up on a call that has gone quiet
   groqKey: process.env.GROQ_API_KEY || '',
   groqModel: process.env.GROQ_MODEL || 'openai/gpt-oss-120b',
   llm: process.env.LLM_PROVIDER || '', // gemini, groq, or mock (tests and UI work without a key). Empty picks by key.

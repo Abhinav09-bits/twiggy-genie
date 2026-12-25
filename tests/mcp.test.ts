@@ -171,6 +171,20 @@ describe('search', () => {
     const r = await (await as({ diet: 'nonveg', city: 'Delhi' }))('search_restaurants', { query: 'chicken biryani' });
     expect(r.results).toEqual([]);
   });
+  it('treats meal words, diets and "free" as filters, not dish names', async () => {
+    const c = await as({ diet: 'nonveg', city: 'Bengaluru' });
+    for (const query of ['vegetarian dinner', 'jain food gluten free', 'light lunch no dairy', 'veg']) {
+      const r = await c('search_restaurants', { query });
+      expect(r.results.length, query).toBeGreaterThan(0);
+      for (const d of r.results.flatMap((x: any) => x.dishes)) {
+        if (/veg|jain/.test(query)) expect(d.veg_type).toBe('veg');
+        if (/jain/.test(query)) expect(d.jain_friendly).toBe(true);
+        if (/gluten/.test(query)) expect(d.allergens).not.toContain('gluten');
+        if (/dairy/.test(query)) expect(d.allergens).not.toContain('dairy');
+      }
+    }
+    expect((await c('search_restaurants', { query: 'pizza' })).results).toEqual([]);
+  });
   it('finds a restaurant by name', async () => {
     const r = await (await as(blr))('search_restaurants', { query: 'Dosa Junction 7' });
     expect(r.results.map((x: any) => x.restaurant_id)).toEqual(['R007']);
@@ -197,6 +211,58 @@ describe('Genie', () => {
     expect((await app.chat(t, 'make it two')).events.findLast((e) => e.type === 'preview').preview.cart.items[0].quantity).toBe(2);
     await app.chat(t, 'haan kar do yes');
     expect(await orders(t)).toHaveLength(1);
+  });
+  it('previews every cart change itself, even when the model forgets', async () => {
+    const forgetful = { name: 'forgetful', async generate(req: any) {
+      const last = req.contents.at(-1).parts[0];
+      if (last.functionResponse) { expect(last.functionResponse.response.preview.cart.total).toBe(343); req.onText('Dosa it is. Shall I order?'); return { parts: [{ text: 'Dosa it is. Shall I order?' }], inputTokens: 0, outputTokens: 0 }; }
+      return { parts: [{ functionCall: { name: 'add_to_cart', args: { dish_id: 'D0001' } } }], inputTokens: 0, outputTokens: 0 };
+    } };
+    const other = await startApp(forgetful);
+    const t = await other.token(blr);
+    const r = await other.chat(t, 'one mysore dosa');
+    expect(r.tools.map((x) => x.name)).toEqual(['add_to_cart', 'preview_order']);
+    expect(r.events.find((e) => e.type === 'preview').preview.cart.total).toBe(343);
+    await other.stop();
+  });
+  it('makes the model look first when food is named, and drops a cuisine the user never asked for', async () => {
+    const asked: any[] = [];
+    let args: any;
+    const llm = { name: 'stub', async generate(req: any) {
+      asked.push(req.mustUse);
+      const last = req.contents.at(-1).parts[0];
+      if (last.functionResponse) { args = last.functionResponse.response; return { parts: [{ text: 'ok' }], inputTokens: 0, outputTokens: 0 }; }
+      return { parts: [{ functionCall: { name: 'search_restaurants', args: { cuisine: 'Chinese', diet: 'jain' } } }], inputTokens: 0, outputTokens: 0 };
+    } };
+    const other = await startApp(llm);
+    const soy = { diet: 'jain', allergens: ['soy'], city: 'Bengaluru' };
+    await other.chat(await other.token(soy), 'egg fried rice please');
+    expect(asked[0]).toContain('search_restaurants');
+    expect(asked[1]).toBeUndefined();
+    expect(args.results.length).toBeGreaterThan(0);
+    await other.chat(await other.token(soy), 'chinese food');
+    expect(args.results).toEqual([]);
+    asked.length = 0;
+    await other.chat(await other.token(soy), 'thanks, that was great');
+    expect(asked[0]).toBeUndefined();
+    await other.stop();
+  });
+  it('orders on a plain yes without asking the model, in the user\'s language', async () => {
+    const t = await app.token({ ...blr, city: 'Chennai' });
+    await app.chat(t, 'mujhe chicken biryani chahiye');
+    const r = await app.chat(t, 'haan kar do');
+    expect(r.events.at(-1)).toMatchObject({ type: 'done', toolCalls: 1, inputTokens: 0 });
+    expect(r.text).toMatch(/^Ho gaya/);
+    expect(await orders(t)).toHaveLength(1);
+  });
+  it('explains instead of ordering when the cart changed after the preview', async () => {
+    const t = await app.token(blr);
+    await app.chat(t, 'dosa please');
+    const cart = (await (await fetch(`${app.base}/api/cart`, { headers: { authorization: `Bearer ${t}` } })).json()) as any;
+    await fetch(`${app.base}/api/cart/items/${cart.items[0].dish_id}`, { method: 'PATCH', headers: { 'content-type': 'application/json', authorization: `Bearer ${t}` }, body: '{"quantity":3}' });
+    const r = await app.chat(t, 'yes');
+    expect(r.tools[0]).toMatchObject({ name: 'place_order', ok: false, guard: 'blocked: cart changed' });
+    expect(await orders(t)).toEqual([]);
   });
   it('needs two separate yeses above 2000', async () => {
     const t = await app.token({ ...blr, city: 'Chennai' });

@@ -3,11 +3,12 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import { createApp } from '../server/app.ts';
 import { openDb } from '../server/db.ts';
+import type { Llm } from '../server/agent/llm.ts';
 import { mockLlm } from '../server/agent/mock.ts';
 
-export async function startApp() {
+export async function startApp(llm: Llm = mockLlm()) {
   const db = await openDb({ url: process.env.TEST_DATABASE_URL ?? '', dir: '' });
-  const server = createApp(db, { llm: mockLlm() }).listen(0);
+  const server = createApp(db, { llm }).listen(0);
   await new Promise((r) => server.once('listening', r));
   const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
 

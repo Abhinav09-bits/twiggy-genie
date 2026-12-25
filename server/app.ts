@@ -192,7 +192,7 @@ export function createApp(db: Db, opts: { llm?: Llm } = {}) {
       await runGenie({ db, commerce, llm: chosen }, user, message, send, stop.signal);
     } catch (e) {
       if (!(e instanceof AppError)) console.error('Chat failed:', e);
-      send({ type: 'error', message: e instanceof AppError ? e.message : 'Something went wrong. Try again.' });
+      send({ type: 'error', code: e instanceof AppError ? e.code : 'INTERNAL', message: e instanceof AppError ? e.message : 'Something went wrong. Try again.' });
     } finally {
       busy.delete(user.id);
       res.end();

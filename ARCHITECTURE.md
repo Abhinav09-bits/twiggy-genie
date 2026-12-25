@@ -41,6 +41,16 @@ Above ₹2,000, `place_order` is refused unless `high_value_confirmed: true` is 
 
 **What this cannot prove:** an outside client could call preview and place back to back, or send `high_value_confirmed` straight away, without asking its user. The server never sees that conversation. In Genie we do see it, so there is a stricter gate: `place_order` runs only if the preview was shown in an earlier turn and the user's own message is a plain yes. "Yes but make it two" is an edit. The id and the high-value flag come from Genie's saved state, never from the model. The flag is set only after a second yes in a later turn.
 
+## What code does instead of the model
+
+Three steps never depend on the model remembering them:
+
+- **Look first:** when a message names food, the model's first move must be a tool call. It cannot refuse or suggest a dish from memory.
+- **Preview:** after any cart change, code calls `preview_order` and shows the result.
+- **Order:** when the user says a plain yes to a preview they have seen, code calls `place_order` and writes the reply itself, in English, Hinglish or Hindi. Without a model call, ordering takes milliseconds.
+
+Both still go through the MCP tools, so every check applies. They also remove two model calls from a typical order.
+
 ## How Genie decides to ask or act
 
 Code decides the clear cases before the model runs (`mustAsk`):

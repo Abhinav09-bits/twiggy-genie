@@ -77,10 +77,41 @@ The server is remote Streamable HTTP at `/mcp`, with `Authorization: Bearer <tok
 ## Eval results
 
 <!-- evals:start -->
-Not run yet. Set `GEMINI_API_KEY` and run `npm run eval`. On the free tier use `npm run eval -- --delay 15`.
+Model `gemini-3.1-flash-lite`, run on 2026-12-25.
+
+| Measure | Result |
+|---|---|
+| Sample intents passed | 40 of 40 |
+| Extra multi-turn cases passed | 4 of 5 |
+| Runs with a constraint violation | 0 of 45 |
+| Average tool calls per task | 2.5 |
+| Reply time, median / 95th percentile, without rate-limit waits | 3.2 s / 23.4 s |
+| Cost per task at $0.25 in, $1.5 out per million tokens | $0.00209 |
+
+Failures:
+
+- **X4** "order the best fish fry from Biryani Hub 96": never showed a preview
 <!-- evals:end -->
 
-The script judges the cart and the orders table, not what the model claims. Dishes missing from the data count as passes only when Genie says so and leaves the cart empty: for example, Pune has no paneer biryani and "Spice House 7" does not exist. Full transcripts are saved in `evals/results`.
+The script judges the cart and the orders table, not what the model claims. Dishes missing from the data count as passes only when Genie searches first, says so and leaves the cart empty: for example, Pune has no paneer biryani and "Spice House 7" does not exist. Full transcripts are saved in `evals/results`.
+
+The script stays under Gemini's free limit of 15 calls a minute, and leaves that waiting out of the reply times. Results are saved case by case, so if it stops, run it again and it carries on. When the model is unavailable, the case is run again rather than scored.
+
+### What the first run taught us
+
+The [first run](evals/results/first-run.txt) on real Gemini stopped at case 14. Two cases, "get me a light jain lunch" and "a vegetarian dinner without dairy under 350", never showed a preview.
+
+- **Previews:** showing one was the model's job, and it could skip it. Now code previews the cart after every change, and search results tell the model to pick a dish instead of listing options.
+- **Stalled calls:** one Gemini call hung for five minutes. Calls that go quiet are now stopped and tried again.
+- **Limits:** retries ignored how long Google asked us to wait. They now follow it.
+
+### What the second run taught us
+
+The second run finished: 32 of 40 sample intents, 5 of 5 extra cases and no constraint violations. All 8 failures had two causes. Its transcripts are in `evals/results/gemini-3.1-flash-lite-2026-12-25T1439.json`.
+
+- **Answering from memory (5):** asked for egg fried rice by someone allergic to egg, Genie refused correctly but offered "chicken fried rice" without looking, and we do not sell that. When a message names food, the model's first move must now be a tool call.
+- **Searches that were too literal (3):** "vegetarian dinner" looked for a dish called "dinner", and the model sometimes added a cuisine nobody asked for. Meal words are now ignored, diets and "gluten free" become filters, and an unasked cuisine is dropped when nothing fits.
+- **Slow replies:** some single Gemini calls stalled for up to a minute. A quiet call is now retried after 12 seconds.
 
 ## Choices worth knowing
 
@@ -94,7 +125,7 @@ The script judges the cart and the orders table, not what the model claims. Dish
 
 ## Models
 
-Genie uses Gemini when `GEMINI_API_KEY` is set and Groq when only `GROQ_API_KEY` is set. With both, it moves to Groq for five minutes whenever Gemini fails or runs out of quota.
+Genie uses Gemini (`gemini-3.1-flash-lite` unless you change `GEMINI_MODEL`) when `GEMINI_API_KEY` is set and Groq when only `GROQ_API_KEY` is set. With both, it moves to Groq for five minutes whenever Gemini fails or runs out of quota.
 
 ## Web API
 

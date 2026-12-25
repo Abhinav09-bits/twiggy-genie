@@ -30,7 +30,7 @@ export function mockLlm(): Llm {
           : say(`I can't get that for you safely. ${data.alternatives?.[0] ? `Would ${data.alternatives[0].dishes[0].name} work instead?` : ''}`);
       }
       if (last.name === 'view_cart') return data.items?.[0] ? call('update_cart', { dish_id: data.items[0].dish_id, quantity: 2 }) : say('Your cart is empty. Which dish do you mean?');
-      if (last.name === 'add_to_cart' || last.name === 'update_cart') return data.error ? say(data.message) : call('preview_order');
+      if (last.name === 'add_to_cart' || last.name === 'update_cart') return data.error ? say(data.message) : data.preview?.error ? say(data.preview.message) : call('place_order', { confirmation_id: 'guess' });
       if (last.name === 'preview_order') return data.error ? say(data.message) : call('place_order', { confirmation_id: data.confirmation_id });
       if (last.name === 'place_order' && data.placed) return say(`Done. ${data.message}`);
       if (data.error === 'HIGH_VALUE_CONFIRMATION_REQUIRED') return say('This is a big order. Should I really go ahead?');

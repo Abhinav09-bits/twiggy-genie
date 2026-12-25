@@ -1,7 +1,7 @@
 import type { Content, Part } from '@google/genai';
 import { config } from '../config.ts';
 import { AppError } from '../errors.ts';
-import { simplifySchema, type Llm } from './llm.ts';
+import { simplifySchema, sleep, stallGuard, type Llm } from './llm.ts';
 
 /** Marks tool calls made by Groq in a chat history that is otherwise stored in Gemini's format. */
 export const FOREIGN = 'groq:';
@@ -21,23 +21,23 @@ export function toMessages(system: string, contents: Content[]): any[] {
   return out;
 }
 
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-
 export function groq(): Llm {
   if (!config.groqKey) throw new AppError('NO_MODEL_KEY', 'Set GROQ_API_KEY and restart the server.', 503);
   const url = `${process.env.GROQ_BASE_URL || 'https://api.groq.com/openai/v1'}/chat/completions`;
   return {
     name: config.groqModel,
-    async generate({ system, contents, tools, onText, signal }) {
+    async generate({ system, contents, tools, onText, mustUse, signal }) {
       const body = JSON.stringify({
         model: config.groqModel, stream: true, stream_options: { include_usage: true }, messages: toMessages(system, contents),
         ...(config.groqModel.includes('gpt-oss') ? { reasoning_effort: 'low' } : {}),
+        ...(tools.length && mustUse ? { tool_choice: 'required' } : {}),
         ...(tools.length ? { tools: tools.map((t) => ({ type: 'function', function: { name: t.name, description: t.description, parameters: simplifySchema(t.schema) } })) } : {}),
       });
       for (let attempt = 0; ; attempt++) {
         let status = 0, shown = false;
+        const guard = stallGuard(signal);
         try {
-          const res = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${config.groqKey}` }, body, signal });
+          const res = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${config.groqKey}` }, body, signal: guard.signal });
           status = res.status;
           if (!res.ok || !res.body) throw new Error((await res.text()).slice(0, 300));
           let text = '', buffer = '', inputTokens = 0, outputTokens = 0;
@@ -46,6 +46,7 @@ export function groq(): Llm {
           for (;;) {
             const { value, done } = await reader.read();
             if (done) break;
+            guard.alive();
             buffer += value;
             const lines = buffer.split('\n');
             buffer = lines.pop()!;
@@ -70,12 +71,14 @@ export function groq(): Llm {
           return { parts, inputTokens, outputTokens };
         } catch (e: any) {
           // 400 here is usually a malformed tool call from the model, which a retry fixes.
-          const retry = !signal?.aborted && !shown && attempt < 3 && (status === 200 || status === 400 || status === 429 || status >= 500);
+          const retry = !signal?.aborted && !shown && attempt < 3 && (guard.stalled() || status === 200 || status === 400 || status === 429 || status >= 500);
           if (!retry) {
             console.error('Groq call failed:', status, e?.message);
-            throw new AppError('MODEL_FAILED', status === 429 ? 'Genie is busy right now. Wait a minute and try again.' : 'Genie could not reach its model. Try again.', 503);
+            throw new AppError(status === 429 ? 'MODEL_BUSY' : 'MODEL_FAILED', status === 429 ? 'Genie is busy right now. Wait a minute and try again.' : 'Genie could not reach its model. Try again.', 503);
           }
           await sleep(status === 429 ? 4000 * 2 ** attempt : 300);
+        } finally {
+          guard.stop();
         }
       }
     },
