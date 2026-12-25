@@ -53,7 +53,9 @@ export function mountTurntable(canvas: HTMLCanvasElement, dishes: string[], opts
       g.rotation.y = now.x * 0.35 * front;
     });
     const portrait = w <= 900;
-    const back = portrait ? Math.max(15.5, 9.6 / Math.max(0.4, w / h)) : Math.max(17.6, 27 / (w / h));
+    // Where the headline and text end, so the table can shrink to stay clear of them.
+    const words = Math.min(88, Math.max(19, w * 0.055)) + 505;
+    const back = portrait ? Math.max(15.5, 9.6 / Math.max(0.4, w / h)) : Math.max(17.6, Math.min(34, h / (0.4434 * (Math.max(90, w * 0.755 - words) / 4.4))));
     camera.position.set(now.x * 0.9, back * 0.56 - now.y * 0.5, back * 0.83);
     camera.lookAt(0, 0.35, -0.2);
     camera.setViewOffset(w, h, portrait ? 0 : -w * 0.255, portrait ? -h * 0.24 : 0, w, h);

@@ -63,9 +63,11 @@ export class Commerce {
 
     const group = (list: Candidate[], limit: number) => {
       const groups = new Map<string, Candidate[]>();
+      // A search for one place should show most of what it sells, not a taste of it.
+      const perPlace = new Set(list.map((c) => c.restaurant.id)).size <= 2 ? 12 : 3;
       for (const c of list) {
         const g = groups.get(c.restaurant.id);
-        if (g) { if (g.length < 3 && !g.some((x) => x.dish.name === c.dish.name)) g.push(c); }
+        if (g) { if (g.length < perPlace && !g.some((x) => x.dish.name === c.dish.name)) g.push(c); }
         else if (groups.size < limit) groups.set(c.restaurant.id, [c]);
       }
       return [...groups.values()].map((g) => ({
@@ -75,7 +77,7 @@ export class Commerce {
     };
     const why = Object.entries(found.blocked).map(([k, n]) => `${n} blocked by ${k}`).join(', ');
     const message = found.matches.length
-      ? `${found.matches.length} dishes fit. Showing the best from up to ${filters.limit ?? 5} restaurants.`
+      ? `${found.matches.length} dishes fit. Showing the best from up to ${filters.limit ?? 5} restaurants. Not every dish is listed: check get_menu before saying a restaurant does not sell something.`
       : found.nameMatches
         ? `Nothing fits. ${found.nameMatches} dishes match by name but none can be offered (${why}). Tell the user, and offer the alternatives.`
         : `No dish or restaurant in ${user.city} matches that. Tell the user, and offer the alternatives. Do not swap one in silently.`;
@@ -225,7 +227,7 @@ export class Commerce {
       const cart = await this.validate(q, user, input);
       const { total } = cart.view;
       if (input.max_total !== undefined && total > input.max_total) {
-        throw new AppError('OVER_STATED_LIMIT', `The total is ₹${total}, above the ₹${input.max_total} the user asked for. Change the cart or ask them.`, 422);
+        throw new AppError('OVER_STATED_LIMIT', `The total is ₹${total}, above the ₹${input.max_total} the user asked for. Change the cart or ask them.`, 422, { total });
       }
       const warnings: string[] = [];
       if (cart.view.over_budget) warnings.push(`₹${total} is over the user's usual budget of ₹${user.budget}. Point this out when asking.`);

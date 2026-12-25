@@ -22,8 +22,10 @@ interface State {
   avoid: string[];
   diet: string | null;
   maxTotal: number | null;
+  /** The user was told this cart costs more than the limit they gave, and may say yes to that. */
+  overLimit: { total: number; turn: number } | null;
 }
-const fresh = (): State => ({ contents: [], log: [], turn: 0, justAsked: false, pending: null, avoid: [], diet: null, maxTotal: null });
+const fresh = (): State => ({ contents: [], log: [], turn: 0, justAsked: false, pending: null, avoid: [], diet: null, maxTotal: null, overLimit: null });
 
 export type GenieEvent =
   | { type: 'text'; delta: string }
@@ -40,6 +42,12 @@ function sayPlaced(chat: string, order: any): string {
   if (/[\u0900-\u097F]/.test(chat)) return `आपका ऑर्डर हो गया। ${order.restaurant.name} से लगभग ${eta} मिनट में पहुँचेगा। ऑर्डर नंबर ${id} है।`;
   if (HINGLISH.test(chat)) return `Ho gaya, aapka order place ho gaya. ${order.restaurant.name} se lagbhag ${eta} minute mein aa jayega. Order number ${id} hai.`;
   return `Your order is placed. It should arrive from ${order.restaurant.name} in about ${eta} minutes. The order number is ${id}.`;
+}
+function askOverLimit(chat: string, total: number): string {
+  const amount = `₹${total.toLocaleString('en-IN')}`;
+  if (/[\u0900-\u097F]/.test(chat)) return `ठीक है, कुल ${amount} होगा। क्या मैं ऑर्डर कर दूँ?`;
+  if (HINGLISH.test(chat)) return `Theek hai, total ${amount} hoga. Order kar doon?`;
+  return `All right, the total is ${amount}. Shall I place the order?`;
 }
 function askTwice(chat: string, total: number): string {
   const amount = `₹${total.toLocaleString('en-IN')}`;
@@ -205,14 +213,15 @@ export async function runGenie(deps: GenieDeps, user: User, text: string, emit: 
         if (!wider.error && wider.results.length) data = { ...wider, message: `Nothing ${cuisine} fits, but the user did not ask for that cuisine, so this covers all of them. ${wider.message}` };
       }
       if (data.error) {
+        if (data.error === 'OVER_STATED_LIMIT') s.overLimit = { total: data.total, turn: s.turn };
         if (data.error === 'HIGH_VALUE_CONFIRMATION_REQUIRED') s.pending = { ...s.pending!, turn: s.turn, askedTwice: true };
         return data;
       }
 
       if (name === 'add_to_cart' || name === 'update_cart') { s.pending = null; reply.preview = undefined; emit({ type: 'cart', cart: data }); }
-      if (name === 'preview_order') { s.pending = { id: data.confirmation_id, turn: s.turn, askedTwice: false }; reply.preview = data; emit({ type: 'preview', preview: data }); }
+      if (name === 'preview_order') { s.pending = { id: data.confirmation_id, turn: s.turn, askedTwice: false }; s.overLimit = null; reply.preview = data; emit({ type: 'preview', preview: data }); }
       if (name === 'place_order') {
-        Object.assign(s, { pending: null, diet: null, maxTotal: null });
+        Object.assign(s, { pending: null, diet: null, maxTotal: null, overLimit: null });
         reply.order = data.order;
         emit({ type: 'order', order: data.order });
         emit({ type: 'cart', cart: await commerce.cart(user) });
@@ -241,8 +250,20 @@ export async function runGenie(deps: GenieDeps, user: User, text: string, emit: 
 
     // A plain yes to a preview the user has already seen needs no thinking, so no model is asked.
     let note = '';
+    const chat = [...s.log.filter((m) => m.role === 'user').slice(-3).map((m) => m.text), text].join(' ');
+    // Yes to "that is over your limit" lifts the limit to exactly that total. The order still needs its own yes.
+    if (s.overLimit && s.overLimit.turn === s.turn - 1 && isClearYes(text)) {
+      s.maxTotal = s.overLimit.total;
+      const data = await step('preview_order', {});
+      if (!data.error) {
+        say(askOverLimit(chat, data.cart.total));
+        s.contents.push({ role: 'model', parts: [{ text: reply.text }] });
+        await finish();
+        return;
+      }
+      note = `\n\nThis turn: the user accepted the higher total, but the preview failed: ${data.message} Explain and fix it.`;
+    }
     if (s.pending && s.pending.turn < s.turn && isClearYes(text)) {
-      const chat = [...s.log.filter((m) => m.role === 'user').slice(-3).map((m) => m.text), text].join(' ');
       const data = await step('place_order', {});
       if (data.placed || data.error === 'HIGH_VALUE_CONFIRMATION_REQUIRED') {
         say(data.placed ? sayPlaced(chat, data.order) : askTwice(chat, data.total));

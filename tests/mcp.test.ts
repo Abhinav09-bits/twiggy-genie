@@ -185,6 +185,11 @@ describe('search', () => {
     }
     expect((await c('search_restaurants', { query: 'pizza' })).results).toEqual([]);
   });
+  it('shows what one restaurant sells, not just three dishes', async () => {
+    const c = await as({ diet: 'nonveg', allergens: ['shellfish'], city: 'Chennai' });
+    const r = await c('search_restaurants', { query: 'Biryani Hub 96' });
+    expect(r.results[0].dishes.map((d: any) => d.name).join()).toMatch(/Fish Fry/);
+  });
   it('finds a restaurant by name', async () => {
     const r = await (await as(blr))('search_restaurants', { query: 'Dosa Junction 7' });
     expect(r.results.map((x: any) => x.restaurant_id)).toEqual(['R007']);
@@ -253,6 +258,19 @@ describe('Genie', () => {
     const r = await app.chat(t, 'haan kar do');
     expect(r.events.at(-1)).toMatchObject({ type: 'done', toolCalls: 1, inputTokens: 0 });
     expect(r.text).toMatch(/^Ho gaya/);
+    expect(await orders(t)).toHaveLength(1);
+  });
+  it('lets the user go over a limit they gave, but only after saying so', async () => {
+    const t = await app.token({ ...blr, city: 'Bengaluru', budget: undefined });
+    await app.chat(t, 'dosa please, under 350');
+    const over = await app.chat(t, 'make it two');
+    expect(over.tools.at(-1)).toMatchObject({ guard: 'blocked: over limit' });
+    expect(await orders(t)).toEqual([]);
+    const agreed = await app.chat(t, 'yes');
+    expect(agreed.events.find((e) => e.type === 'preview').preview.cart.items[0].quantity).toBe(2);
+    expect(agreed.text).toMatch(/Shall I place the order\?/);
+    expect(await orders(t)).toEqual([]);
+    await app.chat(t, 'yes');
     expect(await orders(t)).toHaveLength(1);
   });
   it('explains instead of ordering when the cart changed after the preview', async () => {

@@ -2,7 +2,7 @@
 
 Order food by saying what you want. Twiggy is a small food delivery backend for six Indian cities. Its MCP server lets any AI assistant order from it, and Genie is its own web agent, using the same MCP tools.
 
-**Live app:** _add your link_ | **MCP endpoint:** _add your link_`/mcp`
+**Live app:** https://twiggy-genie-b4b8.onrender.com | **MCP endpoint:** `https://twiggy-genie-b4b8.onrender.com/mcp`
 
 ![The first page, with dishes on a 3D turntable](docs/entrance.png)
 
@@ -25,7 +25,7 @@ Without `DATABASE_URL` it uses an embedded Postgres in `.data`. The schema and t
 |---|---|
 | `npm run seed` | Creates the tables and loads the data ahead of the first start |
 | `npm test` | Rules, MCP server over HTTP, orders, agent gates, Gemini adapter |
-| `npm run mcp:check -- https://your-app` | Walks one order through a running server with the official MCP client |
+| `npm run mcp:check -- https://twiggy-genie-b4b8.onrender.com` | Walks one order through a running server with the official MCP client |
 | `npm run eval` | Runs all 40 sample intents and 5 harder cases, then updates the table below |
 
 ## Get a test token
@@ -48,7 +48,7 @@ The server is remote Streamable HTTP at `/mcp`, with `Authorization: Bearer <tok
 **Cursor** (`.cursor/mcp.json`):
 
 ```json
-{ "mcpServers": { "twiggy": { "url": "https://your-app/mcp", "headers": { "Authorization": "Bearer twg_..." } } } }
+{ "mcpServers": { "twiggy": { "url": "https://twiggy-genie-b4b8.onrender.com/mcp", "headers": { "Authorization": "Bearer twg_..." } } } }
 ```
 
 **Claude Desktop** (`claude_desktop_config.json`), through the `mcp-remote` bridge:
@@ -56,7 +56,7 @@ The server is remote Streamable HTTP at `/mcp`, with `Authorization: Bearer <tok
 ```json
 { "mcpServers": { "twiggy": {
   "command": "npx",
-  "args": ["-y", "mcp-remote", "https://your-app/mcp", "--header", "Authorization:${AUTH}"],
+  "args": ["-y", "mcp-remote", "https://twiggy-genie-b4b8.onrender.com/mcp", "--header", "Authorization:${AUTH}"],
   "env": { "AUTH": "Bearer twg_..." }
 } } }
 ```
@@ -113,6 +113,13 @@ The second run finished: 32 of 40 sample intents, 5 of 5 extra cases and no cons
 - **Searches that were too literal (3):** "vegetarian dinner" looked for a dish called "dinner", and the model sometimes added a cuisine nobody asked for. Meal words are now ignored, diets and "gluten free" become filters, and an unasked cuisine is dropped when nothing fits.
 - **Slow replies:** some single Gemini calls stalled for up to a minute. A quiet call is now retried after 12 seconds.
 
+### What the third run and live testing taught us
+
+The third run passed all 40 sample intents and 4 of 5 extra cases, with no constraint violations.
+
+- **Fish fry at Biryani Hub 96:** search listed only three of its dishes, so Genie said it had none. A search for one place now lists most of what it sells.
+- **"Make it two" after "under 300":** found on the live site. Genie asked whether to go over the limit, but a yes changed nothing. Now a yes raises the limit to that exact total, shows a new preview and asks again.
+
 ## Choices worth knowing
 
 - **Prices** are final. Delivery and tax are not modelled.
@@ -156,6 +163,6 @@ The 3D code loads only on the first page and draws only while something moves. I
 1. Create a Postgres database on Neon and copy its connection string.
 2. On Render, choose New, then Blueprint, and pick this repo. `render.yaml` sets up the rest.
 3. Enter `DATABASE_URL` and `GEMINI_API_KEY`, and `GROQ_API_KEY` if you want the backup.
-4. Run `npm run mcp:check -- https://your-app`.
+4. Run `npm run mcp:check -- https://twiggy-genie-b4b8.onrender.com`.
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) for how it fits together.
